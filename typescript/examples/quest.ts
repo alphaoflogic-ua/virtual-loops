@@ -11,7 +11,7 @@ const DUNGEON: Record<string, Thing> = {
     steps: [
       { id: 'chest' },
       { id: 'dragon' },
-      { id: 'password', asks: 'Put the two words together. What is the password?', answers: ['moonlight', 'moon light'] },
+      { id: 'password', asks: 'Put the two English words together. What is the password?', answers: ['moonlight', 'moon light'] },
     ],
     gives: 'The gate is open. The player is free!',
   },
@@ -21,7 +21,7 @@ const DUNGEON: Record<string, Thing> = {
       { id: 'riddle', asks: 'The more you take from me, the bigger I get. What am I?', answers: ['hole', 'pit'] },
       { id: 'mirror' },
     ],
-    gives: 'The first word is MOON.',
+    gives: 'The first word is MOON. Say it in English.',
   },
   mirror: {
     about: 'A foggy mirror under the lid of the chest.',
@@ -37,7 +37,7 @@ const DUNGEON: Record<string, Thing> = {
       { id: 'riddle', asks: 'What gets wetter the more it dries?', answers: ['towel'] },
       { id: 'age', asks: 'Double my age, add ten, and you get fifty. How old am I?', answers: ['20', 'twenty'] },
     ],
-    gives: 'The second word is LIGHT.',
+    gives: 'The second word is LIGHT. Say it in English.',
   },
 };
 
