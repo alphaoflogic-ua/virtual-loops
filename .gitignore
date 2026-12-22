@@ -4,4 +4,6 @@ __pycache__/
 .mypy_cache/
 uv.lock
 .env
+.env.*
+!.env.example
 .DS_Store
