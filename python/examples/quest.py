@@ -31,7 +31,11 @@ DUNGEON = {
         steps=[
             "chest",
             "dragon",
-            Riddle("password", "Put the two English words together. What is the password?", ["moonlight", "moon light"]),
+            Riddle(
+                "password",
+                "The words are MOON and LIGHT. Repeat both in English letters. What password do they make together?",
+                ["moonlight", "moon light"],
+            ),
         ],
         gives="The gate is open. The player is free!",
     ),
@@ -41,7 +45,7 @@ DUNGEON = {
             Riddle("riddle", "The more you take from me, the bigger I get. What am I?", ["hole", "pit"]),
             "mirror",
         ],
-        gives="The first word is MOON. Say it in English.",
+        gives="The first word is MOON. Tell it to the player in English letters.",
     ),
     "mirror": Thing(
         about="A foggy mirror under the lid of the chest.",
@@ -57,7 +61,7 @@ DUNGEON = {
             Riddle("riddle", "What gets wetter the more it dries?", ["towel"]),
             Riddle("age", "Double my age, add ten, and you get fifty. How old am I?", ["20", "twenty"]),
         ],
-        gives="The second word is LIGHT. Say it in English.",
+        gives="The second word is LIGHT. Tell it to the player in English letters.",
     ),
 }
 
