@@ -1,0 +1,13 @@
+[project]
+name = "virtual-loops"
+version = "0.1.0"
+description = "Virtual Loops: unbounded nested LLM loops that run on one real loop."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+claude = ["anthropic"]
+
+[tool.mypy]
+strict = true

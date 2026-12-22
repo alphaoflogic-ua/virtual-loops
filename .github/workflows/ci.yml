@@ -6,11 +6,14 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
+  typescript:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         node: [22, 24, 26]
+    defaults:
+      run:
+        working-directory: typescript
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -19,5 +22,33 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
-      - run: npm run recursion
-      - run: npm run free-inside
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.14']
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest
+      - run: pip install mypy anthropic
+      - run: mypy virtual_loops examples tests
+  same-output:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Both languages must print the same
+        run: |
+          diff <(cd typescript && node examples/01-recursion.ts) <(cd python && python -m examples.01_recursion)
+          diff <(cd typescript && node examples/02-free-inside.ts) <(cd python && python -m examples.02_free_inside)

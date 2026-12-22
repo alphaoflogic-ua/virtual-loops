@@ -15,7 +15,7 @@ export const runbook = defineLoops({
     below: (value, limit) => {
       const reading = Number(value);
       if (value.trim() === '' || !Number.isFinite(reading)) return 'The value must be a plain number.';
-      return reading < Number(limit) || `${reading} is not below ${limit}. Fix it and read it again.`;
+      return reading < Number(limit) || `${value} is not below ${limit}. Fix it and read it again.`;
     },
   },
   loops: {

@@ -7,7 +7,7 @@
   <img alt="Ten turns of one real loop. Under them, virtual loops A, B and C are nested bars. One history runs through all the turns." src="docs/loops-light.svg">
 </picture>
 
-**[Step through it in the interactive demo](https://alphaoflogic-ua.github.io/virtual-loops/)**, or read the core: [`src/loops.ts`](src/loops.ts) (the runner) and [`src/turn.ts`](src/turn.ts) (the real loop). It has no dependencies.
+**[Step through it in the interactive demo](https://alphaoflogic-ua.github.io/virtual-loops/)**, or read the core, which has no dependencies: the runner ([TypeScript](typescript/src/loops.ts), [Python](python/virtual_loops/loops.py)) and the real loop ([TypeScript](typescript/src/turn.ts), [Python](python/virtual_loops/turn.py)).
 
 A *turn* is one message from the person and everything the model does to answer it. The *real loop* is the ordinary agent loop that runs those turns. A *virtual loop* is a part of the process with its own rules and steps, which the real loop is working through right now.
 
@@ -21,7 +21,7 @@ You want a model to lead a person through a process: an incident runbook, an onb
 
 ## Solution
 
-Keep one real loop and one history. Describe the nesting as data, and let one runner walk it from the root on every message. This is the idea as pseudocode; the real one is `advance` in [`src/loops.ts`](src/loops.ts):
+Keep one real loop and one history. Describe the nesting as data, and let one runner walk it from the root on every message. This is the idea as pseudocode; the real one is `advance` in the runner:
 
 ```js
 function next(loop) {
@@ -49,15 +49,21 @@ Five rules hold it together:
 
 ## Try it
 
-Node 22.18 or newer. The first two examples need no key.
+The same core and the same three examples, in two languages:
+
+| | [`typescript/`](typescript) (Node 22.18+) | [`python/`](python) (Python 3.11+) |
+| --- | --- | --- |
+| 1. The runner alone: down, stay, up | `npm run recursion` | `python -m examples.01_recursion` |
+| 2. An incident runbook with a scripted model | `npm run free-inside` | `python -m examples.02_free_inside` |
+| 3. The same runbook with Claude, and you as the engineer | `npm install`, then `npm run claude` | `pip install anthropic`, then `python -m examples.03_claude` |
+| Tests | `npm test` | `python -m unittest` |
 
 ```sh
-git clone https://github.com/alphaoflogic-ua/virtual-loops && cd virtual-loops
-npm install
-npm run recursion     # 1. the runner alone: down, stay, up
-npm run free-inside   # 2. an incident runbook with a scripted model
-npm run claude        # 3. the same runbook with Claude, and you as the engineer
+git clone https://github.com/alphaoflogic-ua/virtual-loops
+cd virtual-loops/python   # or virtual-loops/typescript
 ```
+
+The first two examples need no key and nothing installed. CI checks that both languages print exactly the same.
 
 In the second one, checkout is failing. Checkout needs payments, and payments needs the database, so the runner goes down to the database first. The open step there is `payments/database/reading`: its path from the root. Each service is healthy when its reading is below a limit.
 
@@ -81,11 +87,57 @@ Watch the turns that close nothing. The bars show the depth:
   │   │ model  The database is healthy. What is the p95 latency of payments?
 ```
 
-[That runbook](examples/runbook.ts) is a single loop that opens itself for each dependency, as deep as the services go.
+That runbook ([TypeScript](typescript/examples/runbook.ts), [Python](python/examples/runbook.py)) is a single loop that opens itself for each dependency, as deep as the services go.
 
-The third example is billed to your Anthropic account. It uses `claude-opus-5-6` unless you set `MODEL`. Sign in with `ant auth login` ([CLI quickstart](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)) or set `ANTHROPIC_API_KEY`. For another provider, write one function of type `Model`; [`examples/claude.ts`](examples/claude.ts) shows how.
+The third example is billed to your Anthropic account. It uses `claude-opus-5-6` unless you set `MODEL`. Sign in with `ant auth login` ([CLI quickstart](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)) or set `ANTHROPIC_API_KEY`. For another provider, write one function of type `Model`, as in [`claude.ts`](typescript/examples/claude.ts) or [`claude.py`](python/examples/claude.py).
 
 ## In code
+
+In Python; the TypeScript version is folded below.
+
+```python
+from virtual_loops import LoopDefinition, Loops
+
+
+def below(value, limit):
+    return None if value.isdigit() and int(value) < limit else f'"{value}" is not below {limit}.'
+
+
+loops = Loops(
+    checks={"below": below},
+    loops={
+        "deploy": LoopDefinition(
+            rules="Help the engineer ship safely.",
+            steps=lambda _: [
+                {"id": "disk", "goal": "there is room on the disk", "opens": "disk", "input": None},
+                {"id": "errors", "goal": "errors per minute, below 5", "check": {"use": "below", "expected": 5}},
+            ],
+        ),
+        "disk": LoopDefinition(
+            rules="Explain how to read disk usage and how to free space.",
+            steps=lambda _: [
+                {"id": "used", "goal": "percent used, below 85", "check": {"use": "below", "expected": 85}},
+            ],
+        ),
+    },
+)
+
+now = loops.start("deploy")
+print(now.position.trail, now.position.step)  # ['deploy', 'disk'] disk/used
+now = loops.report(now.state, "disk/used", "61")
+print(now.position.trail, now.position.step)  # ['deploy'] errors
+```
+
+To put a model in the loop, hand a session to `run_turn`. It gives the model one extra tool, `report`:
+
+```python
+session = Session(loops.start("deploy").state)
+turn = run_turn(loops, model, session, "How do I check the disk?")
+print(turn.reply, turn.done)
+```
+
+<details>
+<summary>TypeScript</summary>
 
 ```ts
 import { defineLoops } from './src/index.ts';
@@ -100,7 +152,7 @@ const loops = defineLoops({
       rules: 'Help the engineer ship safely.',
       steps: () => [
         { id: 'disk', goal: 'there is room on the disk', opens: 'disk', input: null },
-        { id: 'errors', goal: 'error rate in percent, below 1', check: { use: 'below', with: 1 } },
+        { id: 'errors', goal: 'errors per minute, below 5', check: { use: 'below', with: 5 } },
       ],
     },
     disk: {
@@ -116,15 +168,15 @@ now = loops.report(now.state, 'disk/used', '61');
 console.log(now.position?.trail, now.position?.step); // [ 'deploy' ] errors
 ```
 
-`now.state` is plain JSON. To put a model in the loop, hand a session to `runTurn`. It gives the model one extra tool, `report`:
-
 ```js
 const session = { state: loops.start('deploy').state, history: [] };
 
 const { reply, done } = await runTurn({ loops, model, session, text: 'How do I check the disk?' });
 ```
 
-The session is the whole of what you store between messages.
+</details>
+
+The state is plain JSON. Store the session, which is the state and the history, between messages.
 
 This is a reference implementation to read and copy, not a published package.
 

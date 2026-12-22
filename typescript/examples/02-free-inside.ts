@@ -71,4 +71,4 @@ for (const { user, model } of script) {
   console.log();
 }
 
-console.log('result:', runbook.result(session.state));
+console.log(`result: ${JSON.stringify(runbook.result(session.state))}`);

@@ -52,4 +52,4 @@ for (const value of ['1', '2', '7', '3', '4', '5']) {
   now = reported;
 }
 
-console.log('\nresult:', loops.result(now.state));
+console.log(`\nresult: ${JSON.stringify(loops.result(now.state))}`);
