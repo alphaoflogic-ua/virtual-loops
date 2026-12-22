@@ -63,6 +63,8 @@ class ToolSpec:
 
 @dataclass(frozen=True)
 class Tool(ToolSpec):
+    """The model sees what `run` raises as well as what it returns. Its input comes from the model: check it."""
+
     run: Callable[[dict[str, Any]], str]
 
 
@@ -139,6 +141,7 @@ def run_turn(
     history = session.history
     said: list[str] = []
     position = loops.advance(session.state).position
+    wrong_value = False
 
     def trail() -> list[str]:
         return position.trail if position else []
@@ -151,16 +154,23 @@ def run_turn(
             history.append(RulesMessage(now, trail()))
 
     def run_report(call: ToolCall) -> ToolResult:
-        nonlocal position
+        nonlocal position, wrong_value
         step, value = call.input.get("step"), call.input.get("value")
         if not isinstance(step, str) or not isinstance(value, str):
             return ToolResult(call.id, 'Both "step" and "value" must be strings.', is_error=True)
+        # Otherwise a model could try value after value until one passes.
+        if wrong_value:
+            return ToolResult(
+                call.id, "Not checked. One wrong value per turn: answer the person first.", is_error=True
+            )
+        asked = position.step if position else None
         reported = loops.report(session.state, step, value)
         session.state = reported.state
         position = reported.position
         for event in reported.events:
             on_event(event)
         if reported.refusal is not None:
+            wrong_value = step == asked
             return ToolResult(call.id, f"Not accepted. {reported.refusal}")
 
         finished = [

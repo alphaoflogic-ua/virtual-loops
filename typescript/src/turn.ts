@@ -12,6 +12,7 @@ export type Message = { loop: string[] } & (
 );
 
 export type ToolSpec = { name: string; description: string; inputSchema: Record<string, unknown> };
+/** The model sees what `run` throws as well as what it returns. Its input comes from the model: check it. */
 export type Tool = ToolSpec & { run: (input: Record<string, unknown>) => Promise<string> | string };
 
 /** One call to an LLM. `raw` is the provider's own content, kept so that it can be sent back untouched. */
@@ -66,6 +67,7 @@ export const runTurn = async (options: {
   const { history } = session;
   const said: string[] = [];
   let { position } = loops.advance(session.state);
+  let wrongValue = false;
 
   const trail = (): string[] => position?.trail ?? [];
 
@@ -80,11 +82,19 @@ export const runTurn = async (options: {
     if (typeof input.step !== 'string' || typeof input.value !== 'string') {
       return { id, content: 'Both "step" and "value" must be strings.', isError: true };
     }
+    // Otherwise a model could try value after value until one passes.
+    if (wrongValue) {
+      return { id, content: 'Not checked. One wrong value per turn: answer the person first.', isError: true };
+    }
+    const asked = position?.step;
     const reported = loops.report(session.state, input.step, input.value);
     session.state = reported.state;
     position = reported.position;
     reported.events.forEach((event) => onEvent?.(event));
-    if (!reported.accepted) return { id, content: `Not accepted. ${reported.reason}` };
+    if (!reported.accepted) {
+      wrongValue = input.step === asked;
+      return { id, content: `Not accepted. ${reported.reason}` };
+    }
 
     const finished = reported.events.flatMap((event) =>
       event.type === 'closed' && event.path !== input.step

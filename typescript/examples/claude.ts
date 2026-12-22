@@ -1,11 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Message, Model } from '../src/index.ts';
-import { GUARD } from './guard.ts';
+import { GUARD, cleanPlayerText, wrapRules } from './guard.ts';
 
 const toParam = (message: Message): Anthropic.MessageParam => {
-  if (message.role === 'user') return { role: 'user', content: message.text };
+  if (message.role === 'user') return { role: 'user', content: cleanPlayerText(message.text) };
   if (message.role === 'rules') {
-    return { role: 'user', content: `<loop-runner>\n${message.text}\n</loop-runner>` };
+    return { role: 'user', content: wrapRules(message.text) };
   }
   if (message.role === 'assistant') {
     return { role: 'assistant', content: message.raw as Anthropic.ContentBlockParam[] };

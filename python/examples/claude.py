@@ -5,14 +5,14 @@ from anthropic.types import MessageParam
 
 from virtual_loops import AssistantMessage, Message, Model, Reply, RulesMessage, ToolCall, ToolMessage, ToolSpec
 
-from .guard import GUARD
+from .guard import GUARD, clean_player_text, wrap_rules
 
 
 def to_param(message: Message) -> MessageParam:
     if isinstance(message, AssistantMessage):
         return {"role": "assistant", "content": message.raw}
     if isinstance(message, RulesMessage):
-        return {"role": "user", "content": f"<loop-runner>\n{message.text}\n</loop-runner>"}
+        return {"role": "user", "content": wrap_rules(message.text)}
     if isinstance(message, ToolMessage):
         return {
             "role": "user",
@@ -26,7 +26,7 @@ def to_param(message: Message) -> MessageParam:
                 for result in message.results
             ],
         }
-    return {"role": "user", "content": message.text}
+    return {"role": "user", "content": clean_player_text(message.text)}
 
 
 def create_claude(model: str) -> Model:

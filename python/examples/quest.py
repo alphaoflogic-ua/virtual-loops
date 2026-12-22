@@ -31,7 +31,7 @@ DUNGEON = {
         steps=[
             "chest",
             "dragon",
-            Riddle("password", "Put the two words together. What is the password?", ["moonlight"]),
+            Riddle("password", "Put the two words together. What is the password?", ["moonlight", "moon light"]),
         ],
         gives="The gate is open. The player is free!",
     ),
@@ -47,7 +47,7 @@ DUNGEON = {
         about="A foggy mirror under the lid of the chest.",
         steps=[
             Riddle("riddle", "I have cities but no houses, and rivers but no water. What am I?", ["map"]),
-            Riddle("number", "The numbers 2, 4, 8, 16 appear. What comes next?", ["32", "thirty-two"]),
+            Riddle("number", "The numbers 2, 4, 8, 16 appear. What comes next?", ["32", "thirty-two", "thirty two"]),
         ],
         gives="The mirror clears and lets go of the lid.",
     ),

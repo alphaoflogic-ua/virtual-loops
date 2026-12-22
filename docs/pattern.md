@@ -133,6 +133,12 @@ The state is plain JSON. Store the session, which is the state and the history, 
 
 This is a reference implementation to read and copy, not a published package.
 
+## Before you use it for real
+
+- **Keep the session on your server.** The state holds the expected answers, and the core trusts it. Never send it to the browser or take it back from there.
+- **Treat the model as untrusted.** Check the input of your own tools, and let them throw only text the model may see. One wrong value per turn is allowed, so the model cannot guess its way through; limit the number of turns yourself.
+- **Set your own limits** on message length, history and spending.
+
 ## Trade-offs
 
 | You get | You pay |

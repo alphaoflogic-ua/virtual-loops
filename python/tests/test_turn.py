@@ -159,3 +159,10 @@ class TurnTest(unittest.TestCase):
         session = start()
         run_turn(loops, Script(report("inner/first", "1"), Reply("Next.")), session, "1")
         self.assertEqual(find_results(session)[0].content, 'Accepted.\ninner: {"first": "1"}')
+
+    def test_a_model_cannot_try_value_after_value_in_one_turn(self) -> None:
+        session = start()
+        run_turn(loops, Script(report("inner/first", "9"), report("inner/first", "1"), Reply("No.")), session, "x")
+        self.assertEqual(open_step(session), "inner/first")
+        run_turn(loops, Script(report("inner/first", "1"), Reply("Yes!")), session, "1")
+        self.assertEqual(open_step(session), "last")

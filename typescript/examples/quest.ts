@@ -11,7 +11,7 @@ const DUNGEON: Record<string, Thing> = {
     steps: [
       { id: 'chest' },
       { id: 'dragon' },
-      { id: 'password', asks: 'Put the two words together. What is the password?', answers: ['moonlight'] },
+      { id: 'password', asks: 'Put the two words together. What is the password?', answers: ['moonlight', 'moon light'] },
     ],
     gives: 'The gate is open. The player is free!',
   },
@@ -27,7 +27,7 @@ const DUNGEON: Record<string, Thing> = {
     about: 'A foggy mirror under the lid of the chest.',
     steps: [
       { id: 'riddle', asks: 'I have cities but no houses, and rivers but no water. What am I?', answers: ['map'] },
-      { id: 'number', asks: 'The numbers 2, 4, 8, 16 appear. What comes next?', answers: ['32', 'thirty-two'] },
+      { id: 'number', asks: 'The numbers 2, 4, 8, 16 appear. What comes next?', answers: ['32', 'thirty-two', 'thirty two'] },
     ],
     gives: 'The mirror clears and lets go of the lid.',
   },

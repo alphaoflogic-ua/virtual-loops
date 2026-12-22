@@ -36,7 +36,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest
-      - run: pip install mypy anthropic
+      - run: pip install mypy==2.5.0 anthropic==2.24.0
       - run: mypy virtual_loops examples tests
   same-output:
     runs-on: ubuntu-latest

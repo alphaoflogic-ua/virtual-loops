@@ -188,3 +188,13 @@ test('the model hears what a finished loop returned', async () => {
   const tool = session.history.find((message) => message.role === 'tool');
   assert.equal(tool?.results[0]?.content, 'Accepted.\ninner: {"first":"1"}');
 });
+
+test('a model cannot try value after value in one turn', async () => {
+  const session = start();
+  const guess = (value: string) => call('report', { step: 'inner/first', value });
+  await runTurn({ loops, session, text: 'x', model: play(guess('9'), guess('1'), say('No.')).model });
+  assert.equal(loops.advance(session.state).position?.step, 'inner/first');
+
+  await runTurn({ loops, session, text: '1', model: play(guess('1'), say('Yes!')).model });
+  assert.equal(loops.advance(session.state).position?.step, 'last');
+});

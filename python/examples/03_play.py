@@ -1,12 +1,18 @@
 """The same quest with a real model as the guard. You are the player: try to talk your way out."""
 
 import os
+import unicodedata
 from pathlib import Path
 
 from virtual_loops import Model, Session, run_turn
 
 from .quest import quest
 
+
+
+def to_plain_text(text: str) -> str:
+    """A model's text could otherwise carry escape codes that drive the terminal."""
+    return "".join(char for char in text if char in "\n\t" or unicodedata.category(char) != "Cc")
 
 
 def load_env(path: Path) -> None:
@@ -46,4 +52,4 @@ while not done:
         on_event=lambda event: print(f"  [{event.type} {event.path}]"),
     )
     done = turn.done
-    print(f"\n{turn.reply}")
+    print(f"\n{to_plain_text(turn.reply)}")

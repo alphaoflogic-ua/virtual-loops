@@ -9,6 +9,8 @@ const { BASE_URL, API_KEY = '', MODEL } = process.env;
 const model = BASE_URL
   ? createOpenAiCompatible({ baseUrl: BASE_URL, apiKey: API_KEY, model: MODEL ?? '' })
   : createClaude(MODEL || 'claude-opus-5-6');
+// A model's text could otherwise carry escape codes that drive the terminal.
+const toPlainText = (text: string): string => text.replace(/[^\P{Cc}\n\t]/gu, '');
 const terminal = createInterface({ input: process.stdin, output: process.stdout });
 
 const session: Session = { state: quest.start('gate').state, history: [] };
@@ -26,6 +28,6 @@ while (!done) {
     onEvent: (event) => console.log(`  [${event.type} ${event.path}]`),
   });
   done = turn.done;
-  console.log(`\n${turn.reply}`);
+  console.log(`\n${toPlainText(turn.reply)}`);
 }
 terminal.close();
