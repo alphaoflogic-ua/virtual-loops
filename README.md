@@ -85,7 +85,7 @@ Want to build your own? **[How it works inside](docs/pattern.md)**: the runner, 
 
 ## Status
 
-A young pattern. Its author devised it while building an application, which is not in production yet. If you use it, or it fails you, an issue about it is welcome.
+A young pattern. If you use it, or it fails you, an issue about it is welcome.
 
 ## License
 
