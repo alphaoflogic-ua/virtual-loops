@@ -52,10 +52,16 @@ git clone https://github.com/alphaoflogic-ua/virtual-loops
 | | Python 3.11+, in [`python/`](python) | Node 22.18+, in [`typescript/`](typescript) |
 | --- | --- | --- |
 | **Watch the quest.** The guard's lines are written in advance, so no key is needed | `python -m examples.02_quest` | `npm run quest` |
-| **Play against a real AI.** Try to talk the guard into letting you out | `pip install anthropic`<br>`python -m examples.03_claude` | `npm install`<br>`npm run play` |
+| **Play against a real AI.** Try to talk the guard into letting you out | `pip install anthropic`<br>`python -m examples.03_play` | `npm install`<br>`npm run play` |
 | **See the bare mechanism,** with no AI at all | `python -m examples.01_recursion` | `npm run recursion` |
 
-Playing against the real AI is billed to your Anthropic account. Sign in with `ant auth login` ([how to install it](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)) or set `ANTHROPIC_API_KEY`.
+To play against a real AI, copy `.env.example` to `.env` and choose who the guard will be:
+
+- **Claude:** set `ANTHROPIC_API_KEY`, or sign in with `ant auth login` ([how to install it](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
+- **Any other service with the OpenAI chat format,** such as OpenRouter, Groq or Gemini: set `BASE_URL`, `API_KEY` and `MODEL`. Nothing to install. Some of them have free models.
+- **Your own computer, free and with no key:** run [Ollama](https://ollama.com) and set `BASE_URL=http://localhost:11434/v1` and `MODEL`.
+
+The model has to support tool calling. Paid services bill your account.
 
 The whole dungeon is one small file: [`quest.py`](python/examples/quest.py) or [`quest.ts`](typescript/examples/quest.ts). Change the riddles and you have your own quest.
 

@@ -153,6 +153,9 @@ Recursion has no limit in the pattern. This implementation stops at 100 levels, 
 | When a level is done | Usually the model says so | A transition fires | A check in code passes |
 | Where we are | In the model's context | A stored state or stack | Computed from the data |
 
-## Another model provider
+## Any model
 
-Write one function of type `Model`, as in [`claude.ts`](../typescript/examples/claude.ts) or [`claude.py`](../python/examples/claude.py). The Claude example uses `claude-opus-5-6` unless you set `MODEL`.
+The core knows nothing about any provider. It needs one function of type `Model`: the history and the tools in, text and tool calls out. There are two to copy from:
+
+- Claude, through its SDK: [`claude.ts`](../typescript/examples/claude.ts), [`claude.py`](../python/examples/claude.py). It uses `claude-opus-5-6` unless you set `MODEL`.
+- The OpenAI chat format, with no library: [`openai-compatible.ts`](../typescript/examples/openai-compatible.ts), [`openai_compatible.py`](../python/examples/openai_compatible.py).

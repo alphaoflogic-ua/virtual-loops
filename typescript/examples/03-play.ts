@@ -2,9 +2,13 @@
 import { createInterface } from 'node:readline/promises';
 import { type Session, runTurn } from '../src/index.ts';
 import { createClaude } from './claude.ts';
+import { createOpenAiCompatible } from './openai-compatible.ts';
 import { quest } from './quest.ts';
 
-const model = createClaude(process.env.MODEL ?? 'claude-opus-5-6');
+const { BASE_URL, API_KEY = '', MODEL } = process.env;
+const model = BASE_URL
+  ? createOpenAiCompatible({ baseUrl: BASE_URL, apiKey: API_KEY, model: MODEL ?? '' })
+  : createClaude(MODEL || 'claude-opus-5-6');
 const terminal = createInterface({ input: process.stdin, output: process.stdout });
 
 const session: Session = { state: quest.start('gate').state, history: [] };

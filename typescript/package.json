@@ -12,7 +12,7 @@
   "scripts": {
     "recursion": "node examples/01-recursion.ts",
     "quest": "node examples/02-quest.ts",
-    "play": "node examples/03-claude.ts",
+    "play": "node --env-file-if-exists=../.env examples/03-play.ts",
     "test": "node --test \"test/*.test.ts\"",
     "check": "tsc"
   },
