@@ -1,6 +1,6 @@
 // Any service that speaks the OpenAI chat format: OpenRouter, Groq, Gemini, a local Ollama.
 import type { Message, Model } from '../src/index.ts';
-import { GUARD, cleanPlayerText, wrapRules } from './guard.ts';
+import { GUARD, wrapRules } from './guard.ts';
 
 type Call = { id: string; function: { name: string; arguments: string } };
 type Completion = {
@@ -8,7 +8,7 @@ type Completion = {
 };
 
 const toParams = (message: Message): object[] => {
-  if (message.role === 'user') return [{ role: 'user', content: cleanPlayerText(message.text) }];
+  if (message.role === 'user') return [{ role: 'user', content: message.text }];
   if (message.role === 'rules') {
     return [{ role: 'user', content: wrapRules(message.text) }];
   }
@@ -26,20 +26,10 @@ const readInput = (json: string): Record<string, unknown> => {
   }
 };
 
-const assertSafeUrl = (baseUrl: string): void => {
-  const { protocol, hostname } = new URL(baseUrl);
-  if (protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(hostname)) {
-    throw new Error('BASE_URL must start with https://, or the key would travel unencrypted.');
-  }
-};
-
-export const createOpenAiCompatible = (options: { baseUrl: string; apiKey: string; model: string }): Model => {
-  assertSafeUrl(options.baseUrl);
-
-  return async ({ history, tools }) => {
+export const createOpenAiCompatible = (options: { baseUrl: string; apiKey: string; model: string }): Model =>
+  async ({ history, tools }) => {
     const response = await fetch(`${options.baseUrl}/chat/completions`, {
       method: 'POST',
-      redirect: 'error',
       signal: AbortSignal.timeout(120_000),
       headers: { 'content-type': 'application/json', authorization: `Bearer ${options.apiKey}` },
       body: JSON.stringify({
@@ -51,10 +41,7 @@ export const createOpenAiCompatible = (options: { baseUrl: string; apiKey: strin
         })),
       }),
     });
-    if (!response.ok) {
-      const body = (await response.text()).replaceAll(options.apiKey || '\0', '***');
-      throw new Error(`HTTP ${response.status}: ${JSON.stringify(body.slice(0, 500))}`);
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
 
     const [choice] = ((await response.json()) as Completion).choices;
     if (!choice || !['stop', 'tool_calls'].includes(choice.finish_reason)) {
@@ -72,4 +59,3 @@ export const createOpenAiCompatible = (options: { baseUrl: string; apiKey: strin
       raw: { role: 'assistant', content, ...(calls?.length ? { tool_calls: calls } : {}) },
     };
   };
-};

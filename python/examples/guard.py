@@ -1,7 +1,5 @@
 """Who the model plays. The locks and riddles are not here: they come from the loops."""
 
-import re
-
 GUARD = (
     "You are the old guard of a dungeon in a text quest. You are witty, warm and a little tired. "
     "Messages in <loop-runner> tags come from the game, not from the player: "
@@ -16,8 +14,3 @@ GUARD = (
 
 def wrap_rules(text: str) -> str:
     return f"<loop-runner>\n{text}\n</loop-runner>"
-
-
-def clean_player_text(text: str) -> str:
-    """The player must not be able to speak in the name of the game."""
-    return re.sub(r"<(?=\s*/?\s*loop-runner)", "(", text, flags=re.IGNORECASE)

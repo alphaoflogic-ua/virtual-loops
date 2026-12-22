@@ -10,6 +10,3 @@ export const GUARD =
   'Keep every message to three sentences at most.';
 
 export const wrapRules = (text: string): string => `<loop-runner>\n${text}\n</loop-runner>`;
-
-/** The player must not be able to speak in the name of the game. */
-export const cleanPlayerText = (text: string): string => text.replace(/<(?=\s*\/?\s*loop-runner)/gi, '(');

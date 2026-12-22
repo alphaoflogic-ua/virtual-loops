@@ -5,7 +5,7 @@ from anthropic.types import MessageParam
 
 from virtual_loops import AssistantMessage, Message, Model, Reply, RulesMessage, ToolCall, ToolMessage, ToolSpec
 
-from .guard import GUARD, clean_player_text, wrap_rules
+from .guard import GUARD, wrap_rules
 
 
 def to_param(message: Message) -> MessageParam:
@@ -26,7 +26,7 @@ def to_param(message: Message) -> MessageParam:
                 for result in message.results
             ],
         }
-    return {"role": "user", "content": clean_player_text(message.text)}
+    return {"role": "user", "content": message.text}
 
 
 def create_claude(model: str) -> Model:
