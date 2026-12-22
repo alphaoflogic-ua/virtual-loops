@@ -180,3 +180,11 @@ test('a tool that throws is reported to the model', async () => {
   const tool = session.history.find((message) => message.role === 'tool');
   assert.deepEqual(tool?.results, [{ id: 'clock', content: 'no clock here', isError: true }]);
 });
+
+test('the model hears what a finished loop returned', async () => {
+  const session = start();
+  const { model } = play(call('report', { step: 'inner/first', value: '1' }), say('Next.'));
+  await runTurn({ loops, session, text: '1', model });
+  const tool = session.history.find((message) => message.role === 'tool');
+  assert.equal(tool?.results[0]?.content, 'Accepted.\ninner: {"first":"1"}');
+});

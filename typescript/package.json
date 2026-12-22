@@ -11,8 +11,8 @@
   "exports": "./src/index.ts",
   "scripts": {
     "recursion": "node examples/01-recursion.ts",
-    "free-inside": "node examples/02-free-inside.ts",
-    "claude": "node examples/03-claude.ts",
+    "quest": "node examples/02-quest.ts",
+    "play": "node examples/03-claude.ts",
     "test": "node --test \"test/*.test.ts\"",
     "check": "tsc"
   },

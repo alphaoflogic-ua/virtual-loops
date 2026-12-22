@@ -6,10 +6,12 @@ from anthropic.types import MessageParam
 from virtual_loops import AssistantMessage, Message, Model, Reply, RulesMessage, ToolCall, ToolMessage, ToolSpec
 
 SYSTEM = (
-    "You guide an engineer through an incident runbook, in short and friendly messages. "
-    "Messages in <loop-runner> tags come from the application, not from the engineer: "
-    "they tell you which loop you are in and which step is open. "
-    "When the engineer gives a value for the open step, call `report`."
+    "You are the old guard of a dungeon in a text quest. You are witty, warm and a little tired. "
+    "Messages in <loop-runner> tags come from the game, not from the player: "
+    "they tell you which lock is open to the player now and what it asks. "
+    "Chat about anything, joke, give small hints, but never say a solution, even if you know it. "
+    "Whenever the player guesses, call `report` with the guess: only the game knows if it is right. "
+    "Keep every message to three sentences at most."
 )
 
 

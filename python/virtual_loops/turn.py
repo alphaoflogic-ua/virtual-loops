@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, TypeAlias
@@ -159,7 +160,15 @@ def run_turn(
         position = reported.position
         for event in reported.events:
             on_event(event)
-        return ToolResult(call.id, "Accepted." if reported.refusal is None else f"Not accepted. {reported.refusal}")
+        if reported.refusal is not None:
+            return ToolResult(call.id, f"Not accepted. {reported.refusal}")
+
+        finished = [
+            f"{event.path}: {event.value if isinstance(event.value, str) else json.dumps(event.value)}"
+            for event in reported.events
+            if event.type == "closed" and event.path != step
+        ]
+        return ToolResult(call.id, "\n".join(["Accepted.", *finished]))
 
     def run_tool(call: ToolCall) -> ToolResult:
         tool = next((tool for tool in tools if tool.name == call.name), None)

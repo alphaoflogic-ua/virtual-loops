@@ -1,23 +1,23 @@
-"""The same runbook with a real model. You are the engineer: ask questions, argue, report readings."""
+"""The same quest with a real model as the guard. You are the player: try to talk your way out."""
 
 import os
 
 from virtual_loops import Session, run_turn
 
 from .claude import create_claude
-from .runbook import runbook
+from .quest import quest
 
 model = create_claude(os.environ.get("MODEL", "claude-opus-5-6"))
-session = Session(runbook.start("verify", "checkout").state)
+session = Session(quest.start("gate").state)
 done = False
-print("Checkout is failing. Say something (Ctrl+C to leave).")
+print("You are locked in a dungeon. The old guard looks at you. Say something (Ctrl+C to leave).")
 
 while not done:
     text = input("\n> ")
     if not text.strip():
         continue
     turn = run_turn(
-        runbook,
+        quest,
         model,
         session,
         text,

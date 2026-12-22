@@ -51,4 +51,4 @@ jobs:
       - name: Both languages must print the same
         run: |
           diff <(cd typescript && node examples/01-recursion.ts) <(cd python && python -m examples.01_recursion)
-          diff <(cd typescript && node examples/02-free-inside.ts) <(cd python && python -m examples.02_free_inside)
+          diff <(cd typescript && node examples/02-quest.ts) <(cd python && python -m examples.02_quest)

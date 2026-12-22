@@ -154,3 +154,8 @@ class TurnTest(unittest.TestCase):
     def test_a_model_that_never_stops_calling_tools_is_stopped(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "3 calls"):
             run_turn(loops, Script(*[report("nowhere", "x")] * 3), start(), "go", max_calls=3)
+
+    def test_the_model_hears_what_a_finished_loop_returned(self) -> None:
+        session = start()
+        run_turn(loops, Script(report("inner/first", "1"), Reply("Next.")), session, "1")
+        self.assertEqual(find_results(session)[0].content, 'Accepted.\ninner: {"first": "1"}')

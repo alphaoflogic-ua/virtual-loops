@@ -84,7 +84,14 @@ export const runTurn = async (options: {
     session.state = reported.state;
     position = reported.position;
     reported.events.forEach((event) => onEvent?.(event));
-    return { id, content: reported.accepted ? 'Accepted.' : `Not accepted. ${reported.reason}` };
+    if (!reported.accepted) return { id, content: `Not accepted. ${reported.reason}` };
+
+    const finished = reported.events.flatMap((event) =>
+      event.type === 'closed' && event.path !== input.step
+        ? [`${event.path}: ${typeof event.value === 'string' ? event.value : JSON.stringify(event.value)}`]
+        : [],
+    );
+    return { id, content: ['Accepted.', ...finished].join('\n') };
   };
 
   const runTool = async ({ id, name, input }: ToolCall): Promise<ToolResult> => {

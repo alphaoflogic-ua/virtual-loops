@@ -1,21 +1,21 @@
-// The same runbook with a real model. You are the engineer: ask questions, argue, report readings.
+// The same quest with a real model as the guard. You are the player: try to talk your way out.
 import { createInterface } from 'node:readline/promises';
 import { type Session, runTurn } from '../src/index.ts';
 import { createClaude } from './claude.ts';
-import { runbook } from './runbook.ts';
+import { quest } from './quest.ts';
 
 const model = createClaude(process.env.MODEL ?? 'claude-opus-5-6');
 const terminal = createInterface({ input: process.stdin, output: process.stdout });
 
-const session: Session = { state: runbook.start('verify', 'checkout').state, history: [] };
+const session: Session = { state: quest.start('gate').state, history: [] };
 let done = false;
-console.log('Checkout is failing. Say something (Ctrl+C to leave).');
+console.log('You are locked in a dungeon. The old guard looks at you. Say something (Ctrl+C to leave).');
 
 while (!done) {
   const text = await terminal.question('\n> ');
   if (text.trim() === '') continue;
   const turn = await runTurn({
-    loops: runbook,
+    loops: quest,
     model,
     session,
     text,
