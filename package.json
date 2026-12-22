@@ -1,0 +1,24 @@
+{
+  "name": "virtual-loops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Virtual Loops: unbounded nested LLM loops that run on one real loop. A design pattern with a tiny reference implementation.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": "./src/index.ts",
+  "scripts": {
+    "recursion": "node examples/01-recursion.ts",
+    "free-inside": "node examples/02-free-inside.ts",
+    "claude": "node examples/03-claude.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}

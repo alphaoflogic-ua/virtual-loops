@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Loops</title>
+<meta name="description" content="An interactive walk through the Virtual Loops pattern: one real LLM loop runs any number of nested logical loops.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eefaf3);--soft:light-dark(#54605a,#a3b8ad);--line:light-dark(#c4d3cb,#2f4a3d);--go:light-dark(#00a862,#19c97d);--l1:light-dark(#eafaf2,#0d2018);--l2:light-dark(#d3f2e2,#143024);--l3:light-dark(#b6e7ce,#1d4433);--hit:light-dark(#9fe3c1,#1f6b49)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Golos Text',Arial,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:auto;padding:22px 20px 40px}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;font-weight:600;margin:0 0 8px}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.lead{margin:0 0 18px;max-width:75ch;color:var(--soft)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:none;color:inherit;cursor:pointer}
+#play{background:var(--ink);color:var(--bg);min-width:112px}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#pos{flex:1 1 160px;height:44px;accent-color:var(--go)}
+#n{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;min-width:58px}
+#cap{margin:12px 0 18px;padding:12px 16px;border-radius:12px;background:var(--go);color:#07130d;font-size:19px;line-height:1.35;font-weight:500;min-height:50px}
+#tape{display:grid;grid-template-columns:128px repeat(10,minmax(0,1fr));gap:6px 4px;align-items:center}
+#tape span{font-size:15px;line-height:1.2}
+#tape div{height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;white-space:nowrap;overflow:hidden;border:2px solid transparent}
+#tape .t{height:46px;border-color:var(--line);color:var(--soft)}
+#tape .t.was{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#tape .t.cur{background:var(--go);border-color:var(--go);color:#07130d;font-weight:600}
+#tape .b{border-color:var(--line)}#tape .b.open{border-color:var(--go)}
+#cnt{margin:10px 0 24px;font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1.12fr);gap:24px;align-items:start}
+pre{margin:0;font-variant-ligatures:none!important;font:13px/1.62 'JetBrains Mono',Consolas,monospace;overflow-x:auto;border:2px solid var(--line);border-radius:12px;padding:10px 0}
+pre div{padding:0 12px;white-space:pre;min-height:1.62em;width:max-content;min-width:100%}
+#data{min-height:408px}
+pre .at{background:var(--l2)}
+pre .hit{background:var(--hit);font-weight:600}
+#src .at{background:var(--ink);color:var(--bg)}
+#vars{font:13px/1.7 'JetBrains Mono',Consolas,monospace;margin:10px 0 0;overflow-wrap:anywhere;min-height:66px}
+#vars b{font-weight:400;color:var(--soft)}
+#map{position:relative}
+.loop{border:2px solid var(--line);border-radius:14px;padding:9px;display:grid;gap:7px;transition:border-color .3s,opacity .3s}
+.d1{background:var(--l1)}.d2{background:var(--l2)}.d3{background:var(--l3)}
+.loop.wait{opacity:.45;border-style:dashed}
+.loop.here{border-color:var(--go)}
+.r{display:flex;align-items:center;gap:12px;min-height:36px;padding:4px 10px;border-radius:9px}
+.leaf{background:var(--bg)}
+.head{font-weight:600}
+.r small{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft)}
+.m{flex:none;width:20px;height:20px;border:2px solid var(--soft);border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1}
+.done>.m{background:var(--ink);border-color:var(--ink);color:var(--bg)}.done>.m::after{content:"✓"}
+#dot{position:absolute;left:0;top:0;width:32px;height:32px;margin:-16px 0 0 -16px;border:6px solid var(--go);border-radius:50%;transition:transform .35s ease-in-out;pointer-events:none}
+.talk{margin:12px 0 0;min-height:52px}
+.talk b{font-weight:600}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px 32px;margin-top:32px;border-top:2px solid var(--ink);padding-top:22px}
+ul{margin:0;padding-left:18px}li{margin-bottom:6px}
+.cmp{margin-top:32px;border-top:2px solid var(--ink);padding-top:22px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{background:var(--l1);padding-left:12px;font-weight:500}
+a{color:inherit}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px}.mid{grid-column:1/-1;grid-row:1}pre{font-size:12px}#data{min-height:380px}}
+@media(max-width:640px){#tape{grid-template-columns:92px repeat(10,minmax(0,1fr));gap:5px 3px}#tape span{font-size:13px}#tape div{font-size:13px}main{padding:16px 16px 32px}.grid{grid-template-columns:minmax(0,1fr)}#cap{font-size:17px;min-height:72px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1 lang="en">Virtual Loops</h1>
+<p class="lead">Code unfolds unbounded recursion of LLM loops on top of one real loop. Inside each loop the model is free and takes as many turns as it needs, but only code opens and closes a loop. They all share one history, and it is only ever appended to.</p>
+<div class="ctl"><button id="play">Pause</button><button id="prev">Back</button><button id="next">Next</button><button id="msg">Next message</button><input type="range" id="pos" min="0" value="0" aria-label="Scrub"><span id="n"></span></div>
+<p id="cap"></p>
+<div id="tape"></div>
+<p id="cnt"></p>
+<div class="grid">
+<section><h2>Data</h2><pre id="data" tabindex="0"></pre></section>
+<section class="mid"><h2>Where the runner is</h2><div id="map"></div><p class="talk" id="talk"></p></section>
+<section><h2>Runner</h2><pre id="src" tabindex="0"></pre><p id="vars"></p></section>
+</div>
+<div class="more">
+<section><h2>How this differs from subagents</h2><ul><li>Subagents: a separate loop and context per level, only the result goes up</li><li>Here: one loop and one history, a level changes only the current rules and steps</li></ul></section>
+<section><h2>Advantages</h2><ul><li>Depth adds no agents</li><li>Inside C the model remembers everything said in A and B</li><li>The model is free inside a loop, code holds the boundaries</li></ul></section>
+<section><h2>Drawbacks</h2><ul><li>Loops run one at a time, never in parallel</li><li>The shared history grows with the work</li><li>If the LLM misreads the person, code checks the wrong value</li></ul></section>
+<section><h2>When to use</h2><ul><li>Steps have steps of their own, and the depth is not known in advance</li><li>The person should hear a single voice</li><li>Code can check the value of a step</li></ul></section>
+</div>
+<section class="cmp"><h2>How it differs</h2>
+<table><tr><th></th><th>Agents that nest their own work</th><th lang="en">Virtual Loops</th></tr>
+<tr><td>Purpose</td><td>An agent does a large job itself</td><td>Code leads a person through a process</td></tr>
+<tr><td>Who supplies a step’s value</td><td>The agent</td><td>The person</td></tr>
+<tr><td>Who opens and closes a loop</td><td>Mostly the model</td><td>Code</td></tr>
+<tr><td>How many turns inside a loop</td><td>The model decides</td><td>The model decides</td></tr>
+<tr><td>When a loop is finished</td><td>The model decides it is</td><td>A computed condition holds</td></tr>
+<tr><td>History</td><td>Varies: trimmed, folded or branched</td><td>One, append-only</td></tr></table></section>
+<p class="lead" style="margin-top:28px"><a href="https://github.com/alphaoflogic-ua/virtual-loops">Code, examples and a longer description on GitHub</a></p>
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+const SRC=`function next(loop) {
+  for (const step of loop.steps) {
+    if (step.value !== null) continue
+    if (step.by === "user") return step
+    step.loop ??= open(step)
+    const found = next(step.loop)
+    if (found) return found
+    step.value = result(step.loop)
+  }
+  return null
+}
+
+function onMessage(text) {
+  const step = next(root)
+  const value = llm.extract(text, step)
+  if (judge(step, value)) step.value = value
+  llm.run(next(root))
+}`.split('\n');
+const user=id=>({id,by:'user',value:null}),nest=id=>({id,by:'loop',value:null,loop:null});
+const plan={B:()=>[user('B1'),nest('C'),user('B2')],C:()=>[user('C1'),user('C2')]};
+const root={id:'A',steps:[user('A1'),nest('B'),user('A2')]};
+const say=[['A1',1],['B1',null],['B1',2],['C1',null],['C1',null],['C1',3],['C2','?'],['C2',4],['B2',5],['A2',6]];
+
+const F=[];let stack=[],vars={},talk='',turn=1;
+const add=(line,at,cap,ms,hit)=>F.push({line,at,cap,ms,hit,stack:[...stack],vars:{...vars},talk,turn,root:structuredClone(root)});
+const result=l=>l.steps.map(s=>s.value);
+const next=loop=>{
+  stack.push(loop.id);
+  const out=x=>{stack.pop();return x};
+  for(const s of loop.steps){
+    if(s.value!==null){add(2,s.id,`${s.id} is closed, move on`,550);continue}
+    if(s.by==='user'){add(3,s.id,`${s.id} is open and waits for the person. Stay here`,1700);return out(s)}
+    if(!s.loop){s.loop={id:s.id,steps:plan[s.id]()};add(4,s.id,`${s.id} is done by another loop. Open it: new steps appear in the data`,2300,s.id)}
+    add(5,s.id,`Down, into loop ${s.id}`,900);
+    const f=next(s.loop);
+    if(f)return out(f);
+    s.value=result(s.loop);
+    add(7,s.id,`Up: the result of loop ${s.id} closed step ${s.id} in loop ${loop.id}`,2300,s.id);
+  }
+  add(9,loop.id,`Loop ${loop.id} has no open steps left`,1400);
+  return out(null);
+};
+const ask=()=>{
+  vars={};
+  const s=next(root);
+  if(s&&F.some(f=>f.line===16))turn++;
+  talk=s?`<b>LLM:</b> works freely on ${s.id}`:'<b>LLM:</b> says goodbye';
+  add(16,s?s.id:'A',s?`Inside the loop the model leads: it asks, explains, calls tools. The goal is ${s.id}`:'No open steps are left. The process is finished',2000);
+  return s;
+};
+let cur=ask();
+for(const [id,v] of say){
+  talk=`<b>Person:</b> ${v===null?'asks a question back instead of answering':'answers in their own words'} about ${id}`;
+  vars={step:id};
+  add(13,id,`A message arrives. The walk from the root finds ${id} again`,1700);
+  if(v===null){
+    vars.value='null';talk+='<br><b>LLM:</b> there is no value in that';
+    add(14,id,'No value yet, and that is fine: turns inside a loop are not limited',2300);
+    add(15,id,`Nothing to close. ${id} stays open, the model goes on in the same loop`,1700);
+    cur=ask();continue;
+  }
+  vars.value=v==='?'?'"?"':v;
+  talk+=`<br><b>LLM:</b> extracted the value ${vars.value}`;
+  add(14,id,'The LLM turns speech into a value',1700);
+  if(v==='?')add(15,id,`The check failed. The data did not change, ${id} stays open`,2500);
+  else{cur.value=v;add(15,id,`The check passed. Write the value, ${id} is closed`,2000,id)}
+  cur=ask();
+}
+
+const js=v=>v===null?'null':JSON.stringify(v);
+const lines=(l,pad)=>l.steps.flatMap(s=>{
+  const p=' '.repeat(pad),h=`${p}${s.id}: { by: ${s.by}, value: ${js(s.value)}`;
+  if(s.by==='user')return[[s.id,h+' }']];
+  return s.loop?[[s.id,h],[s.id+'+',p+'  loop: {'],...lines(s.loop,pad+4),[0,p+'  } }']]:[[s.id,h],[0,p+'  loop: null }']];
+});
+const full={steps:[user('A1'),{id:'B',by:'loop',loop:{steps:[user('B1'),{id:'C',by:'loop',loop:{steps:plan.C()}},user('B2')]}},user('A2')]};
+const draw=(id,l,d)=>`<div class="loop d${d}" id="L${id}"><div class="r head" id="${id}"><span class="m"></span>${d>1?'Step '+id+' = loop '+id:'Loop '+id}<small></small></div>${l.steps.map(s=>s.loop?draw(s.id,s.loop,d+1):`<div class="r leaf" id="${s.id}"><span class="m"></span>Step ${s.id}<small></small></div>`).join('')}</div>`;
+$('map').innerHTML=draw('A',full,1)+'<div id="dot"></div>';
+$('src').innerHTML=SRC.map(l=>`<div>${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join('');
+const bars=[['A',1,10],['B',2,9],['C',4,8]],path=say.map(([id])=>id[0]);
+$('pos').max=F.length-1;
+const src=[...$('src').children];
+let k=0,timer=0,on=false;
+const place=()=>{
+  const m=$(F[k].at).querySelector('.m').getBoundingClientRect(),b=$('map').getBoundingClientRect();
+  $('dot').style.transform=`translate(${m.left-b.left+m.width/2}px,${m.top-b.top+m.height/2}px)`;
+};
+const show=()=>{
+  const f=F[k],steps={};
+  const walk=l=>l.steps.forEach(s=>{steps[s.id]=s;if(s.loop)walk(s.loop)});walk(f.root);
+  for(const id of['A1','A2','B','B1','B2','C','C1','C2']){
+    const s=steps[id],e=$(id),v=s?s.value:null;
+    e.classList.toggle('done',v!==null);
+    e.querySelector('small').textContent=v===null?'':js(v);
+  }
+  $('A').classList.toggle('done',k===F.length-1);
+  for(const id of['B','C'])$('L'+id).classList.toggle('wait',!steps[id]?.loop);
+  for(const id of['A','B','C'])$('L'+id).classList.toggle('here',f.stack.at(-1)===id);
+  $('data').innerHTML=[[0,'A: {'],...lines(f.root,2),[0,'}']].map(([id,t])=>`<div class="${id&&(id===f.hit)?'hit':id===f.at?'at':''}">${t}</div>`).join('');
+  src.forEach((e,i)=>e.classList.toggle('at',i===f.line));
+  const t=f.turn,end=k===F.length-1,depth=end?0:'ABC'.indexOf(path[t-1])+1;
+  $('tape').innerHTML='<span><b>Real loop</b></span>'+path.map((p,i)=>`<div class="t ${i+1===t&&!end?'cur':i<t?'was':''}">${innerWidth<820?i+1:'turn '+(i+1)}</div>`).join('')
+    +bars.map(([id,a,b],d)=>{const to=Math.min(b,t);return `<span style="grid-column:1;grid-row:${d+2}">${d?'':'Virtual loops'}</span>`+(t<a?'':`<div class="b d${d+1} ${!end&&t<=b?'open':''}" style="grid-row:${d+2};grid-column:${a+1}/${to+2}">${to-a<1&&innerWidth<640?id:'loop '+id}</div>`)}).join('');
+  $('cnt').innerHTML=end?'Real loops: <b>1</b>. Three virtual loops ran, and no agent was added.':`Real loops: <b>1</b>. Open virtual loops: <b>${depth}</b>. Turn label: <b>${['A','A › B','A › B › C'][depth-1]}</b>`;
+  $('cap').textContent=f.cap;
+  $('talk').innerHTML=f.talk;
+  $('vars').innerHTML=`<b>stack:</b> ${f.stack.length?f.stack.map(i=>`next(${i})`).join(' › '):'empty'}<br><b>step:</b> ${f.vars.step??'–'}  <b>value:</b> ${f.vars.value??'–'}`;
+  $('n').textContent=`${k+1} / ${F.length}`;
+  $('pos').value=k;
+  $('prev').disabled=!k;$('next').disabled=k===F.length-1;
+  $('msg').disabled=!F.some((x,i)=>i>k&&x.line===13);
+  place();
+};
+const stop=()=>{clearTimeout(timer);on=false;$('play').textContent=k===F.length-1?'Replay':'Play'};
+const tick=()=>{timer=setTimeout(()=>{k++;show();k===F.length-1?stop():tick()},F[k].ms)};
+const play=()=>{if(k===F.length-1){k=0;show()}on=true;$('play').textContent='Pause';tick()};
+const go=n=>{k=Math.max(0,Math.min(F.length-1,n));show();stop()};
+$('play').onclick=()=>on?stop():play();
+$('prev').onclick=()=>go(k-1);
+$('next').onclick=()=>go(k+1);
+$('msg').onclick=()=>go(F.findIndex((x,i)=>i>k&&x.line===13));
+$('pos').oninput=e=>go(+e.target.value);
+addEventListener('keydown',e=>{if(e.target.id==='pos')return;if(e.key==='ArrowRight')go(k+1);if(e.key==='ArrowLeft')go(k-1)});
+const ro=new ResizeObserver(place);ro.observe($('map'));
+const h=/^#step-(\d+)$/.exec(location.hash);
+if(h)go(h[1]-1);else{show();matchMedia('(prefers-reduced-motion:reduce)').matches?stop():play()}
+}</script></body></html>
